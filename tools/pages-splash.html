@@ -1,0 +1,26 @@
+<style>
+  @font-face{font-family:Cinzel;src:url('trailer/type/cinzel.woff2');font-weight:500;font-display:swap}
+  #entrance{position:fixed;inset:0;display:grid;justify-items:center;align-content:center;text-align:center;z-index:30;
+    color:#ffe9a8;background:radial-gradient(ellipse at 50% 45%,#0d09169c,#040412e7 84%),url(game/chapel.webp) center/cover #100f17}
+  #entrance img{height:clamp(58px,16vmin,154px);filter:drop-shadow(0 0 23px #ba6a2266)}
+  #entrance h1{margin:.4em 0 .1em;font:500 min(9vw,10vh,84px)/1 Cinzel,Georgia,serif;letter-spacing:.06em;text-shadow:0 3px 12px black}
+  #entrance h2{margin:.5em 0 0;font:500 clamp(12px,2.4vmin,20px)/1.5 Batang,serif;letter-spacing:.46em}
+  #entrance progress{display:block;appearance:none;width:min(66vw,380px);height:3px;margin:6.2vh 0 15px;border:0;background:#ffdb9033;accent-color:#ffdc88}
+  #entrance progress::-webkit-progress-bar{background:#ffdb9033}
+  #entrance progress::-webkit-progress-value{background:linear-gradient(90deg,#b57228,#ffedaf);box-shadow:0 0 12px #ffb936}
+  #entrance output{color:#f2e9d2;letter-spacing:.08em;font:14px/1.6 system-ui,sans-serif}
+  #entrance a,#entrance button{cursor:pointer;margin:4vh 0 0;color:#ffde9b;letter-spacing:.15em;text-decoration:none;
+    font:15px/1.55 Batang,serif;padding:.6em 1.5em;background:#0d080ac2;border:1px solid #bc945382}
+  #entrance a:hover,#entrance button:hover{background:#4a2d18}
+  #game .menu footer{gap:clamp(8px,1.6vw,30px);white-space:nowrap}
+  #game .menu [data-do=film]{color:#ffdf94}
+</style>
+<section id="entrance" aria-label="게임 준비">
+  <img src="trailer/art/seal.png" alt="">
+  <h1 lang="en">SUN KNIGHT</h1>
+  <h2>일식의 성당</h2>
+  <progress max="1" value="0" aria-label="게임 다운로드"></progress>
+  <output aria-live="off">성당을 불러오는 중</output>
+  <button type="button" hidden>다시 시도</button>
+  <a href="trailer/">▶　예고편 보기</a>
+</section>

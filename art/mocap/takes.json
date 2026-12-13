@@ -1,0 +1,42 @@
+{
+  "model": "Veo 3.1 - Lite",
+  "resolution": [
+    1280,
+    720
+  ],
+  "duration": 8,
+  "engine": "RGB MoCap / GEM-X",
+  "commit": "856ac55",
+  "takes": {
+    "vesper": {
+      "start": 0,
+      "end": 5.5,
+      "prompt": "Footman motion study. A wiry impatient undead fantasy foot soldier acts out one quick and light attack gesture. A small red glowing foam stage prop in his right hand, on the left of the image. He leans forward, does a short quick diagonal swipe across his front and settles into a hunched stance. Left arm loose, distinct asymmetry and a small twist of the torso. A single continuous locked tripod motion reference for an original 3D game. One fictional adult male performer, fitted dark teal training shirt with light forearm bands, dark trousers, dark shoes on a seamless pale gray studio backdrop. He faces the camera in a very slight three-quarter view, his front visible. Full body including head, hands and shoes visible for the entire action. Stationary camera, even lighting, hands visible and separated, no occlusion. Both feet stay planted, no running or jumps. Hold a calm ready pose for the first second, perform this ONE gesture at natural speed in the middle, then recover to the same relaxed pose and hold. No second action, no other characters, no target, no cutaways or visual effects, no captions."
+    },
+    "guard": {
+      "start": 0,
+      "end": 5.6,
+      "prompt": "Sentinel motion study. A big heavy undead fantasy guard plays one weighted downward attack animation, miming a hefty soft stage prop in his right hand, on the left of the image. His empty left forearm remains lifted protectively in front of his chest. He makes a compact coiling rise and a single emphatic downward pounding gesture with the right arm. Knees absorb the weight, slow recovery. No extra gestures. A single continuous locked tripod motion reference for an original 3D game. One fictional adult male performer, fitted dark teal training shirt with light forearm bands, dark trousers, dark shoes on a seamless pale gray studio backdrop. He faces the camera in a very slight three-quarter view, his front visible. Full body including head, hands and shoes visible for the entire action. Stationary camera, even lighting, hands visible and separated, no occlusion. Both feet stay planted, no running or jumps. Hold a calm ready pose for the first second, perform this ONE gesture at natural speed in the middle, then recover to the same relaxed pose and hold. No second action, no other characters, no target, no cutaways or visual effects, no captions."
+    },
+    "knight": {
+      "start": 0.33,
+      "end": 5.33,
+      "prompt": "Knight motion study. One elegant and decisive sweeping attack animation, a royal undead duelist turning his chest and hips together, a lightweight blue light wand in his right hand, on the left of the image. One wide level sweeping arc from screen left across his front toward screen right, a controlled finish then a return to his starting stance. The left hand moves loosely for balance. Confident, upright and fluid. A single continuous locked tripod motion reference for an original 3D game. One fictional adult male performer, fitted dark teal training shirt with light forearm bands, dark trousers, dark shoes on a seamless pale gray studio backdrop. He faces the camera in a very slight three-quarter view, his front visible. Full body including head, hands and shoes visible for the entire action. Stationary camera, even lighting, hands visible and separated, no occlusion. Both feet stay planted, no running or jumps. Hold a calm ready pose for the first second, perform this ONE gesture at natural speed in the middle, then recover to the same relaxed pose and hold. No second action, no other characters, no target, no cutaways or visual effects, no captions."
+    },
+    "king": {
+      "start": 0,
+      "end": 6.9,
+      "prompt": "Sovereign motion study. A towering fantasy undead king performs one massive dramatic magical attack animation. Right arm, on the left of the image, rises high above his crown, pausing at its apex, then a single heavy descending diagonal arc as if carrying an extremely weighty imaginary golden artifact. The free left arm opens out wide as counterbalance, the chest heaves, knees dip, a long stately recovery. Empty hands, generous framing overhead. A single continuous locked tripod motion reference for an original 3D game. One fictional adult male performer, fitted dark teal training shirt with light forearm bands, dark trousers, dark shoes on a seamless pale gray studio backdrop. He faces the camera in a very slight three-quarter view, his front visible. Full body including head, hands and shoes visible for the entire action. Stationary camera, even lighting, hands visible and separated, no occlusion. Both feet stay planted, no running or jumps. Hold a calm ready pose for the first second, perform this ONE gesture at natural speed in the middle, then recover to the same relaxed pose and hold. No second action, no other characters, no target, no cutaways or visual effects, no captions."
+    },
+    "recoil": {
+      "start": 0.4,
+      "end": 5.4,
+      "prompt": "Stagger motion study. A fantasy undead character performs one clear theatrical hit reaction to an invisible magical wave. He begins in a slightly crouched ready pose. A rapid stagger backward with the upper chest and one shoulder snapping back slightly before the head, elbows opening outward, followed by his torso curling forward and regaining balance. Feet stay on the floor. No props, no falling down. A single continuous locked tripod motion reference for an original 3D game. One fictional adult male performer, fitted dark teal training shirt with light forearm bands, dark trousers, dark shoes on a seamless pale gray studio backdrop. He faces the camera in a very slight three-quarter view, his front visible. Full body including head, hands and shoes visible for the entire action. Stationary camera, even lighting, hands visible and separated, no occlusion. Both feet stay planted, no running or jumps. Hold a calm ready pose for the first second, perform this ONE gesture at natural speed in the middle, then recover to the same relaxed pose and hold. No second action, no other characters, no target, no cutaways or visual effects, no captions."
+    },
+    "archer": {
+      "start": 0,
+      "end": 8,
+      "prompt": "Motion reference for an original fantasy game. Single locked tripod shot in a plain pale grey seamless studio, diffuse even light. One fictional adult male performer with short hair in a fitted blue athletic shirt, charcoal trousers and dark shoes. Entire body centered and visible head to toe for the whole shot, filling 80 percent of the image height. He performs one smooth and expressive fantasy archer animation with a thin luminous cyan magical bow and one glowing streak of light. His chest is visible to us almost frontally, his face turns towards screen right, the bow stays on the right side of the picture in his LEFT hand. He starts relaxed with arms lowered, lifts the bow, extends towards screen right, his RIGHT hand travels back near his cheek, pauses at full reach, releases a single light streak offscreen to the right and relaxes. Natural breathing, shoulders shift, slight weight transfer, feet planted in one spot. Both elbows and hands clearly silhouetted. Exactly one action. No other objects or people. No camera movement, no cuts, no zoom, no text."
+    }
+  }
+}

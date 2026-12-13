@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>해골 궁수 · 동작 비교</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #eee8db;
+      background: #0c1015;
+      font:
+        14px 'Malgun Gothic',
+        sans-serif;
+      display: grid;
+      height: 100dvh;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    header,
+    footer {
+      padding: 17px 3vw;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #12171f, #10131a);
+    }
+    header {
+      border-bottom: 1px solid #84694770;
+    }
+    h1 {
+      font: 600 clamp(16px, 2vw, 24px) serif;
+      margin: 0 12px 0 0;
+    }
+    small {
+      letter-spacing: 0.18em;
+      font-size: 11px;
+      color: #d7b77e;
+    }
+    button {
+      background: #ffffff04;
+      border: 1px solid #ffffff26;
+      border-radius: 5px;
+      font: inherit;
+      color: inherit;
+      padding: 9px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover,
+    button.selected {
+      background: #e6be7621;
+      color: #ffe3a2;
+      border-color: #b39360;
+    }
+    #film {
+      margin-left: auto;
+    }
+    main {
+      position: relative;
+      isolation: isolate;
+      min-height: 0;
+      background: #191e26;
+      overflow: hidden;
+    }
+    main:before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(#04081278 2%, #11141c73 60%, #080a11ea),
+        url('data:image/jpeg;base64,BGDATA') center/50% 100% repeat-x;
+      background-position: left;
+      opacity: 0.8;
+      z-index: -1;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #tags {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    #tags > div {
+      padding: 2.5vh 2.6vw;
+      background: radial-gradient(ellipse at center, transparent 44%, #080c1680);
+      font-size: clamp(12px, 1.24vw, 18px);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 5px black;
+    }
+    #tags > div + div {
+      border-left: 1px solid #a7906d88;
+    }
+    #tags b {
+      color: #efca85;
+      font: 22px Georgia;
+      padding-right: 11px;
+    }
+    #tags > div + div b {
+      color: #7ee8d9;
+    }
+    footer {
+      border-top: 1px solid #84694770;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 16px;
+      padding-bottom: 20px;
+    }
+    .timeline {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 7px;
+    }
+    output {
+      font: 14px monospace;
+      color: #e9d6b5;
+      min-width: 9em;
+      text-align: right;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin: 0;
+      cursor: pointer;
+      accent-color: #efca85;
+    }
+    #bar {
+      position: relative;
+      flex: 1;
+    }
+    #bar:before {
+      content: '';
+      position: absolute;
+      left: calc(60% - 2px);
+      width: 2px;
+      height: 9px;
+      bottom: 100%;
+      background: #79e2cf;
+    }
+    #stage {
+      color: #87dfc8;
+      min-width: 55px;
+      text-align: center;
+    }
+    .spacer {
+      flex: 1;
+    }
+    #play {
+      color: #edcc8c;
+      min-width: 6em;
+    }
+    #help {
+      font-size: 12px;
+      color: #b1b5bc;
+    }
+    dialog {
+      max-width: min(94vw, 1580px);
+      border: 1px solid #927958;
+      background: #11161e;
+      color: inherit;
+      padding: 18px;
+      border-radius: 7px;
+    }
+    dialog::backdrop {
+      background: #000b;
+    }
+    #reference {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      background: #0d1117;
+      margin-bottom: 14px;
+    }
+    #reference canvas {
+      aspect-ratio: 16/9;
+      height: auto;
+      max-height: 66vh;
+    }
+    #reference video {
+      margin: 0;
+      width: 100%;
+      max-height: 66vh;
+    }
+    #angle {
+      font-size: 12px;
+      color: #8ce1cf;
+    }
+    @media (max-width: 860px) {
+      #reference {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      #reference video,
+      #reference canvas {
+        max-height: 32vh;
+      }
+      dialog p {
+        font-size: 12px;
+      }
+    }
+    dialog video {
+      display: block;
+      width: 100%;
+      max-height: 68vh;
+      margin-bottom: 16px;
+    }
+    dialog p {
+      line-height: 1.7;
+      margin: 0 12px 0 0;
+    }
+    dialog div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #loading {
+      position: absolute;
+      top: 48%;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+    }
+    @media (max-width: 800px) {
+      header,
+      footer {
+        gap: 6px;
+        padding: 10px;
+      }
+      button {
+        padding: 7px 9px;
+        font-size: 12px;
+      }
+      small,
+      #help {
+        display: none;
+      }
+      h1 {
+        margin: 0;
+      }
+      #tags b {
+        font-size: 16px;
+        padding-right: 6px;
+      }
+      .timeline {
+        gap: 5px;
+        margin-bottom: 0;
+      }
+      output {
+        font-size: 11px;
+      }
+      #stage {
+        font-size: 12px;
+      }
+    }
+    @media (max-aspect-ratio: 4/5) {
+      #tags {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+      #tags > div + div {
+        border: 0;
+        border-top: 1px solid #a7906d88;
+      }
+      main:before {
+        background-size: 100% 50%;
+        background-repeat: repeat-y;
+        background-position: top;
+      }
+      #tags > div {
+        padding: 10px;
+      }
+      .spacer {
+        display: none;
+      }
+      #tags b {
+        font-size: 15px;
+      }
+      footer {
+        justify-content: space-evenly;
+      }
+    }
+  </style>
+  <header>
+    <small>VESPER &nbsp; / &nbsp; 03</small>
+    <h1>해골 궁수 · 동작 비교</h1>
+    <span id="help">드래그로 회전 &nbsp; · &nbsp; 휠로 확대 &nbsp; · &nbsp; ← → 한 프레임씩</span
+    ><button id="film">원본과 관절 보기</button>
+  </header>
+  <main>
+    <canvas></canvas>
+    <div id="tags">
+      <div><b>A</b>기존 모션</div>
+      <div><b>B</b>RGB MoCap + 손 리깅</div>
+    </div>
+    <div id="loading">궁수를 불러오는 중…</div>
+  </main>
+  <footer>
+    <div class="timeline">
+      <button id="play">일시 정지</button><span id="stage">준비</span>
+      <div id="bar">
+        <input type="range" id="time" min="0" max="1460" step="1" value="0" aria-label="재생 위치" />
+      </div>
+      <output></output>
+    </div>
+    <button data-speed=".25">¼×</button><button data-speed=".5" class="selected">½×</button
+    ><button data-speed="1">1×</button> <button id="release">발사 순간</button
+    ><span class="spacer"></span> <button data-camera="0" class="selected">전신</button
+    ><button data-camera="1">손 확대</button><button data-camera="2">정면</button>
+  </footer>
+  <dialog>
+    <div id="reference">
+      <video controls playsinline muted loop src="data:video/mp4;base64,FLOWDATA"></video
+      ><canvas width="1280" height="720" id="native" aria-label="GEM-X 77관절 추적 결과"></canvas>
+    </div>
+    <div>
+      <p>
+        Google Flow · Veo 3.1 Lite · 8초 &nbsp; / &nbsp; GEM-X · 30 fps &nbsp;
+        <span id="angle">관절 화면을 드래그해 회전</span><br />B는 영상의 상체 동작을 게임 속도에
+        맞췄습니다. 준비 동작과 손가락은 기존 리깅을 사용합니다.
+      </p>
+      <button id="close">닫기</button>
+    </div>
+  </dialog>
+  <script type="application/json" id="source">
+    MODEL_DATA
+  </script>
+  <script>
+    VIEW_CODE;
+  </script>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "trailer",
+  "version": "1.0.0",
+  "description": "SUN KNIGHT · 일식의 성당 | Gameplay trailer and vertical cut",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@fontsource/cinzel": "5.3.1",
+    "@fontsource/noto-serif-kr": "5.3.2",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.549",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio --port=3141",
+    "watch": "node tools/show.mjs",
+    "share": "node tools/share.mjs",
+    "film": "remotion render SunKnight ../preview/Sun-Knight-Trailer.mp4",
+    "short": "remotion render EclipseShort ../preview/Sun-Knight-Short.mp4",
+    "cover": "remotion still Poster ../preview/Sun-Knight-Poster.jpg --scale=2 --image-format=jpeg --jpeg-quality=97",
+    "export": "npm run film && npm run short && npm run cover",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "sun-knight-cathedral",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "pages": "node tools/build.mjs --pages",
+    "test:logic": "node --test tools/battle.test.mjs tools/camera.test.mjs tools/encounter.test.mjs tools/hands.test.mjs",
+    "compare:archer": "node tools/compare-archer.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "npm run test:logic && node tools/verify.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "playwright-core": "1.66.0",
+    "sharp": "0.35.6",
+    "three-mesh-bvh": "0.10.1"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
