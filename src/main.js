@@ -520,7 +520,10 @@ async function start() {
       showFallback(error);
     }
   }
-  animate(performance.now());
+  // Paint the last loading step before the first draw compiles the shaders.
+  // The offline recorder drives its own frame clock after startup.
+  if (document.getElementById('entrance')) requestAnimationFrame(() => requestAnimationFrame(animate));
+  else animate(performance.now());
 }
 function showFallback(error) {
   console.error(error);

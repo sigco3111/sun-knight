@@ -36,9 +36,33 @@ try {
     await page.waitForSelector('#entrance', { state: 'detached' });
     console.log('WebGL ready', page.url());
   };
+  // Hold the engine after the last data file to reproduce the old 100% stall.
+  const engine = Promise.withResolvers();
+  await page.route('**/game/*.js', (route) => engine.promise.then(() => route.continue()), { times: 1 });
   await page.goto(base.href, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('script[src^="game/"]', { state: 'attached' });
+  const splash = page.locator('#entrance');
+  assert.equal(await splash.locator('a').count(), 0);
+  assert(await splash.locator('#veil').isVisible());
+  const spin = () => splash.locator('#veil').evaluate((v) => getComputedStyle(v, '::before').transform);
+  const angle = await spin();
+  await page.waitForTimeout(150);
+  assert.notEqual(await spin(), angle, 'Spinner stopped before the engine loaded');
+  const progress = await splash.locator('progress').evaluate((bar) => bar.position);
+  assert(progress > 0 && progress < 1, 'Download completion must leave room for WebGL setup');
   await snap('loader');
+  await splash.locator('progress').evaluate((bar) => {
+    const view = document.getElementById('view');
+    const observer = new MutationObserver(() => {
+      if (bar.position < 1) return;
+      observer.disconnect();
+      window.readyAtCompletion = view.dataset.ready === 'true';
+    });
+    observer.observe(bar, { attributes: true, attributeFilter: ['value'] });
+  });
+  engine.resolve();
   await ready();
+  assert(await page.evaluate(() => window.readyAtCompletion), 'Progress must finish with the first frame');
   await page.waitForTimeout(1350);
   await snap('title');
   await page.click('[data-do="film"]');

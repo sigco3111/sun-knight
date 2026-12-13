@@ -167,7 +167,9 @@ export async function renderer(canvas, urls) {
     r.setRenderTarget(null);
   }
   bakeShadow();
+  canvas.dispatchEvent(new Event('chapel-ready'));
   const actor = await createSoldier(r, scene, uniforms, canvas);
+  canvas.dispatchEvent(new Event('actors-ready'));
   const atmosphereQuad = fullscreen(light + atmosphere, uniforms, {
     MARCH: small ? 18 : 34,
     SS_SAMPLES: small ? 10 : 18,

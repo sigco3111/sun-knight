@@ -5,13 +5,26 @@
   #entrance img{height:clamp(58px,16vmin,154px);filter:drop-shadow(0 0 23px #ba6a2266)}
   #entrance h1{margin:.4em 0 .1em;font:500 min(9vw,10vh,84px)/1 Cinzel,Georgia,serif;letter-spacing:.06em;text-shadow:0 3px 12px black}
   #entrance h2{margin:.5em 0 0;font:500 clamp(12px,2.4vmin,20px)/1.5 Batang,serif;letter-spacing:.46em}
-  #entrance progress{display:block;appearance:none;width:min(66vw,380px);height:3px;margin:6.2vh 0 15px;border:0;background:#ffdb9033;accent-color:#ffdc88}
-  #entrance progress::-webkit-progress-bar{background:#ffdb9033}
+  #entrance .loading{width:min(80vw,380px);margin-top:6.2vh;text-shadow:0 1px 5px #000}
+  #entrance progress{display:block;appearance:none;width:100%;height:4px;border:0;background:#ffdb9040;accent-color:#ffdc88}
+  #entrance progress::-webkit-progress-bar{background:transparent}
   #entrance progress::-webkit-progress-value{background:linear-gradient(90deg,#b57228,#ffedaf);box-shadow:0 0 12px #ffb936}
-  #entrance output{color:#f2e9d2;letter-spacing:.08em;font:14px/1.6 system-ui,sans-serif}
-  #entrance a,#entrance button{cursor:pointer;margin:4vh 0 0;color:#ffde9b;letter-spacing:.15em;text-decoration:none;
+  #entrance progress::-moz-progress-bar{background:linear-gradient(90deg,#b57228,#ffedaf);box-shadow:0 0 12px #ffb936}
+  #entrance .stage{margin-top:16px;display:flex;align-items:center;gap:10px;color:#f2e9d2;
+    letter-spacing:.04em;font:clamp(12px,3.5vw,14px)/1.6 system-ui,sans-serif;word-break:keep-all}
+  #entrance .percent{margin-left:auto;font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#ffe29d}
+  #entrance #veil{position:relative;flex:none;display:grid;place-items:center;width:22px;height:22px;
+    margin:0;animation:none;border:none}
+  #entrance #veil::before{content:"";position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(#d6994138,#c68c37 70%,#fff4bf);
+    mask:radial-gradient(closest-side,transparent 78%,black 85%);animation:turn 1.05s linear infinite}
+  #entrance #veil::after{content:"";width:12px;height:12px;background:#ffe29d;
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+  @media(prefers-reduced-motion:reduce){#entrance #veil::before{animation:none}}
+  #entrance.failed :is(#veil,progress,.percent){display:none}
+  #entrance button{cursor:pointer;margin:4vh 0 0;color:#ffde9b;letter-spacing:.15em;
     font:15px/1.55 Batang,serif;padding:.6em 1.5em;background:#0d080ac2;border:1px solid #bc945382}
-  #entrance a:hover,#entrance button:hover{background:#4a2d18}
+  #entrance button:hover{background:#4a2d18}
   #game .menu footer{gap:clamp(8px,1.6vw,30px);white-space:nowrap}
   #game .menu [data-do=film]{color:#ffdf94}
 </style>
@@ -19,8 +32,12 @@
   <img src="trailer/art/seal.png" alt="">
   <h1 lang="en">SUN KNIGHT</h1>
   <h2>일식의 성당</h2>
-  <progress max="1" value="0" aria-label="게임 다운로드"></progress>
-  <output aria-live="off">성당을 불러오는 중</output>
+  <div class="loading">
+    <progress max="100" value="0" aria-label="게임 준비 진행률" aria-describedby="loading-stage"></progress>
+    <div class="stage">
+      <output id="loading-stage" aria-live="polite">게임 데이터를 불러오는 중</output>
+      <span class="percent" aria-hidden="true">0%</span>
+    </div>
+  </div>
   <button type="button" hidden>다시 시도</button>
-  <a href="trailer/">▶　예고편 보기</a>
 </section>
