@@ -243,7 +243,7 @@ async function start() {
   }
   function openView() {
     const key = location.hash.slice(1);
-    const live = ['', 'play', 'title', 'duel', 'practice', 'impact'].includes(key);
+    const live = ['', 'play', 'title', 'duel', 'practice', 'impact', 'trial'].includes(key);
     battle.enter(live ? key || 'title' : null);
     paused = false;
     redraw = true;

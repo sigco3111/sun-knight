@@ -1461,3 +1461,14 @@ nav:not(.compact) [data-role='hero'] {
     font-size: 11px;
   }
 }
+
+/* The fork modes keep the campaign menu and combat HUD intact. */
+#game .fork-modes { margin-top: clamp(6px, 1.2vh, 17px); }
+#game .fork-modes button { color: #ffe0a0; }
+#game .trial-best { margin: 0.55em 0 0; color: #ffe0a0; font: 600 0.82rem/1.4 system-ui; }
+#game .drill-panel { margin: 0.25em auto 0; max-width: 30em; padding: 0.3em 0.6em; color: #fff0c2; border: 1px solid #f4b76a50; background: #140d15df; border-radius: 4px; }
+#game .drill-panel > div { display: flex; align-items: center; justify-content: center; gap: 0.65em; }
+#game .drill-panel strong { font: 600 0.97em/1.3 system-ui; }
+#game .drill-panel button { padding: 0.24em 0.45em; border: 1px solid #f4b76a66; border-radius: 3px; line-height: 1.4; font-size: 0.9em; }
+#game .drill-panel p { margin: 0.2em 0 0; font: 500 1em/1.4 system-ui; }
+#game .drill-panel p:empty { display: none; }

@@ -1,12 +1,57 @@
 # SUN KNIGHT · 태양의 기사
 
-**일식의 성당**　|　[**브라우저에서 게임 시작**](https://freeboxwork.github.io/sun-knight/)　·　[**예고편 50초**](https://freeboxwork.github.io/sun-knight/trailer/)　·　[보스 결투](https://freeboxwork.github.io/sun-knight/#duel)　·　[군단 도감](https://freeboxwork.github.io/sun-knight/#roster)
+**일식의 성당**　|　[**원작 플레이**](https://freeboxwork.github.io/sun-knight/)　·　[**예고편 50초**](https://freeboxwork.github.io/sun-knight/trailer/)　·　[보스 결투](https://freeboxwork.github.io/sun-knight/#duel)　·　[군단 도감](https://freeboxwork.github.io/sun-knight/#roster)
 
 [![태양의 기사와 일식의 기사. 클릭하면 50초 예고편이 열립니다.](preview/Sun-Knight-Poster.jpg)](https://freeboxwork.github.io/sun-knight/trailer/)
 
 성당의 마지막 종이 울렸다. 태양의 기사로 깨어나 해골 군단을 돌파하고, 제단 앞에서 빛을 삼킨 기사와 결투하세요.
 
 **SUN KNIGHT**는 하나의 고딕 성당에서 도입부부터 엔딩까지 진행하는 싱글 플레이 3D 액션 게임입니다. WebGL 2를 지원하는 브라우저에서 실행됩니다. PC에서는 마우스와 키보드, 터치 화면에서는 가상 스틱과 여섯 개의 기술 버튼을 사용합니다. 첫 접속 시 약 59 MB의 게임 데이터를 받습니다. 그래픽 가속을 켠 Chrome 또는 Edge를 권장합니다.
+
+## 이 포크에서 추가된 모드
+
+원작 캠페인과 보스 결투는 그대로 두고, 메인 화면에 아래 두 모드를 추가했습니다. 위 플레이 링크는 원작이며 아래 변경은 포함하지 않습니다. 포크는 저장소에서 내려받아 [로컬 빌드](#로컬-빌드와-검증)로 실행할 수 있습니다.
+
+| 모드 | 내용 |
+| --- | --- |
+| **일식의 시련** | **화살의 회랑**(궁수 둘과 보병) → **엇갈린 방진**(중갑병·기사·보병·군주) → **일식의 기사**(2단계 결투). 패배하면 처음부터 다시 도전합니다. |
+| **반격 훈련** | 원작의 9개 패턴을 그대로 연습합니다. 피격한 범위와 피하는 방법, 금빛 반격 기회가 끝나기까지 남은 시간을 표시합니다. 도움말은 전투 화면에서 끌 수 있습니다. |
+
+- **시련 메달:** 3라운드 돌파, 피격 0회, 전투 시간 1분 30초 이내를 각각 기록합니다. 라운드 전환과 일시정지 시간은 전투 시간에 포함하지 않습니다. 최고 시간과 무피격 최고 시간은 같은 브라우저에 저장됩니다.
+- **훈련 목표:** 후속타까지 피해 없이 넘긴 뒤, 금빛 반격 기회 안에 적중시키면 1회 성공입니다. 연속 3회를 목표로 하며, 피격되거나 기회를 놓치면 연속 성공 횟수가 초기화됩니다. 화면의 화살표 또는 `[` / `]`로 패턴을 바꿀 수 있습니다.
+- 이 포크는 원작의 성당·전투 리소스를 그대로 사용하며 새 모델·음원은 추가하지 않았습니다. 원작의 [자료와 출처](#자료와-출처) 표기를 보존했고, 에셋의 개별 재배포 조건은 원 출처를 확인해야 합니다.
+
+## 실제 플레이 화면
+
+| 일식의 시련 · 데스크톱 | 반격 훈련 · 390px 터치 화면 |
+| :---: | :---: |
+| <img src="preview/1-Eclipse-Trial-Round.jpg" width="560" alt="화살의 회랑 첫 전투와 시련 HUD"> | <img src="preview/2-Counter-Practice-Mobile.jpg" width="224" alt="반월 훈련, 도움말과 터치 조작"> |
+| 두 궁수와 보병이 나오는 1라운드. 아래에 전투 시간과 피격 횟수가 표시됩니다. | 반월 훈련의 도움말, 연속 반격 횟수, 패턴 탐색 버튼을 한 화면에서 봅니다. |
+
+## 구현된 시스템 상세
+
+### 일식의 시련
+
+- **화살의 회랑:** 좌우 궁수와 중앙 보병을 상대합니다. 원거리 사격을 피하며 가까운 적부터 잡거나, 한쪽 궁수를 먼저 압박할 수 있습니다.
+- **엇갈린 방진:** 중갑병·기사·보병·군주가 이어서 나옵니다. 첫 라운드 종료 때 체력을 최대 32 회복합니다. 마지막 라운드로 넘어갈 때도 체력을 최대 32 회복하고, 성수 한 병을 최대 두 병까지 보충합니다. 보스전 전환 시 빛은 65입니다.
+- **일식의 기사:** 원작의 두 단계 보스전과 바닥 예고를 그대로 씁니다. 보스가 쓰러지면 원작 엔딩 대신 시련 결과 화면으로 갑니다. 패배하면 방금 라운드가 아니라 첫 라운드부터 재도전합니다.
+- **메달:** 돌파 메달은 완주, 무피격 메달은 피격 0회, 속도 메달은 전투 시간 90초 이하입니다. 전투가 진행될 때만 시간이 쌓이므로 라운드 전환과 일시정지는 제외됩니다. 최고 완주 기록과 최고 무피격 기록은 별도로 비교해 저장합니다.
+
+### 반격 훈련
+
+- 1단계 4종, 2단계 5종의 예고를 고정 반복합니다. 전투 화면의 좌우 화살표나 `[` / `]`로 바꿉니다. 훈련 중에는 양쪽 체력이 최소 1 아래로 내려가지 않으므로 한 패턴을 여러 번 연습할 수 있습니다.
+- 후속 공격까지 통과하면 금빛 반격 창이 열립니다. 무피격 상태로 창 안에서 적중시키면 연속 기록이 늘고, 피격되거나 창이 끝날 때까지 한 번도 적중시키지 못하면 연속 기록이 0으로 돌아갑니다. 연속 3회가 목표입니다.
+- 발밑에 찍힌 낙성, 직선 균열, 보스 뒤로 이어지는 반월 등 맞은 공격의 종류에 따라 벗어나는 법을 안내합니다. 도움말을 끄면 원인 문구와 반격 창 초 표시는 숨지만 연속 횟수와 판정은 그대로입니다.
+
+## 기술 상세
+
+| 코드 | 역할 |
+| --- | --- |
+| [`src/battle.js`](src/battle.js) | 원작의 고정 전투 틱을 공유하며 시련의 별도 적 편성과 모드 전환을 처리합니다. 반격 훈련은 기존 보스 회복 상태와 명중 판정을 사용해 마지막 후속타 이후의 반격만 계산합니다. |
+| [`src/play.js`](src/play.js), [`src/game.css`](src/game.css) | 시련 메뉴·HUD·결과와 반격 상태·힌트·터치 버튼을 DOM에 표시합니다. UI의 남은 시간은 0.1초 단위로 올림 표시하며 실제 판정은 전투 로직에서 합니다. |
+| `localStorage` | `sun-knight.eclipse-trial.v1` 키로 두 기록을 정수 밀리초 단위에 저장합니다. 기기나 브라우저 간 동기화는 없으며, 브라우저가 저장을 막아도 게임은 계속되고 결과 화면에 저장 실패가 표시됩니다. |
+| [`tools/build.mjs`](tools/build.mjs), [`tools/pages.mjs`](tools/pages.mjs) | Three.js/WebGL 2와 GLSL을 사용하는 같은 게임을 독립 HTML과 정적 사이트로 빌드합니다. 정적 빌드는 JS와 모델·이미지·음원을 내용 해시가 붙은 파일로 나눕니다. 시련과 반격 훈련에는 새 모델이나 음원 의존성이 없습니다. |
+| [`tools/battle.test.mjs`](tools/battle.test.mjs), [`tools/verify-fork.mjs`](tools/verify-fork.mjs) | 규칙 테스트에서 정상 입력으로 3라운드 완주, 최고 기록과 저장 실패, 반격 성공·실패를 검사합니다. Chromium 검사는 메뉴, 첫 라운드 HUD와 일시정지, 모바일 힌트와 패턴 전환을 확인합니다. |
 
 ## 게임플레이 예고편
 
@@ -92,7 +137,7 @@
 Node.js 24와 npm을 사용합니다. 아래 명령은 프로젝트 루트에서 실행하세요.
 
 ```sh
-git clone https://github.com/freeboxwork/sun-knight.git
+git clone --branch eclipse-trial https://github.com/sigco3111/sun-knight.git
 cd sun-knight
 npm ci
 npm run build
@@ -103,12 +148,15 @@ npm start
 
 | 명령 | 확인할 내용 |
 | --- | --- |
-| `npm run test:logic` | 전투 결과, 카메라, 이동과 병종별 관절 및 접촉 검사 |
+| `npm run test:logic` | 원작 전투와 카메라·리깅 검사, 시련 3라운드 완주 및 기록 조건, 반격 훈련 성공 조건 |
 | `npm test` | 위 테스트에 이어 설치된 Chrome에서 실제 캠페인, 음향, 터치 입력, WebGL 2 미지원 안내 검사 |
+| `node tools/verify-fork.mjs` | 포크 전용 데스크톱 메뉴·시련 첫 라운드·일시정지 및 390px 터치 반격 훈련 검사 |
 | `npm run pages` | 오프라인 HTML과 서버용 `dist/` 생성. 게임 자산은 바이너리로 나누고 예고편은 별도의 상영 화면에서 불러옵니다. |
 | `node tools/verify-pages.mjs` | 공개 주소에서 게임 로딩, 두 영상의 재생, 전투와 연습 모드 진입 확인 |
 
-[배포 워크플로](.github/workflows/pages.yml)는 `main`에 변경이 들어오면 새 환경에서 캐릭터를 다시 가공하고 테스트를 통과한 `dist/`만 GitHub Pages에 배포합니다. 로컬 테스트에서는 56개 검사를 통과했고 [캠페인 검증](tools/verify-campaign.mjs)에서 1,391개 시점의 게임 상태를 대조했습니다. [터치 검증](tools/verify-touch.mjs)은 Chrome 에뮬레이션으로 진행했습니다. 실제 기기의 성능은 GPU와 브라우저에 따라 달라집니다.
+- **이번 포크에서 확인:** 깨끗한 체크아웃에서 `npm ci`와 `npm run build` 후 로직 59개 통과. Chromium에서 데스크톱 시련 진입·일시정지와 390×844 터치 훈련 진입·피격 안내·힌트 전환·다음 패턴을 확인했습니다.
+- **검증 범위:** 시련 3라운드 완주와 연속 반격 조건은 로직 테스트로 확인했습니다. 터치 실기기(iOS Safari 등)에서의 완주 및 성능은 확인하지 않았습니다. 한글이 네모로 보이는 데스크톱 환경에서는 운영체제에 한글 글꼴을 설치하세요.
+- [배포 워크플로](.github/workflows/pages.yml)는 정적 `dist/`를 만들어 Pages에 올리는 GitHub Actions 구성입니다. 원작 링크에는 포크의 두 모드가 없습니다.
 
 ## 자료와 출처
 
@@ -116,3 +164,5 @@ npm start
 - 석재는 Poly Haven의 [Cobblestone Floor 03](https://polyhaven.com/a/cobblestone_floor_03), [Stone Wall 02](https://polyhaven.com/a/stone_wall_02), [Rock Face 04](https://polyhaven.com/a/rock_face_04)를 사용했습니다.
 - 캐릭터 제작에는 Tripo Studio, 모션에는 Adobe Mixamo와 [RGB MoCap](https://github.com/toyxyz/toyxyz_RGBMocap)을 사용했습니다. 원본 Mixamo FBX는 포함하지 않습니다. 배경 음악의 [생성 요청문](art/music/prompts.txt)과 [사용 구간](docs/soundtrack.md)을 함께 제공합니다.
 - 예고편 글꼴은 [Cinzel](trailer/public/type/Cinzel-OFL.txt)과 [Noto Serif KR](trailer/public/type/Noto-Serif-KR-OFL.txt)입니다. Three.js와 meshoptimizer의 라이선스 고지는 게임 HTML 안에 포함됩니다.
+
+**라이선스 범위:** 원작 저장소에는 프로젝트 전체에 적용되는 별도 라이선스가 표시되어 있지 않습니다. Poly Haven 석재 및 OFL 글꼴은 각 원 출처의 조건을 따릅니다. 캐릭터·무기와 별도 모션·음원의 표시나 공개 주소는 다른 게임에 전용하거나 에셋만 따로 재배포할 수 있다는 뜻이 아닙니다.

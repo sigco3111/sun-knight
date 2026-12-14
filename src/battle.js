@@ -31,6 +31,42 @@ const forces = [
   ],
   [['boss', 0, -1.46]],
 ];
+export const trialRounds = ['화살의 회랑', '엇갈린 방진', '일식의 기사'];
+const trialForces = [
+  [['archer', -3.45, -3.7], ['vesper', 0, -0.72], ['archer', 3.45, -3.7]],
+  [['guard', 0, -1.15], ['knight', -3.2, -2.15], ['vesper', 3.15, -2.1], ['king', 0, -5.1]],
+  forces[2],
+];
+export const trialTimeGoal = 90;
+const trialKey = 'sun-knight.eclipse-trial.v1';
+export function readTrialRecord(storage) {
+  try {
+    const data = JSON.parse(storage.getItem(trialKey));
+    const time = (t) => Number.isInteger(t) && t > 0 ? t : null;
+    return { best: time(data?.best), flawless: time(data?.flawless) };
+  } catch { return { best: null, flawless: null }; }
+}
+export function saveTrialRecord(storage, seconds, hits) {
+  const result = readTrialRecord(storage);
+  const ms = Math.max(1, Math.round(seconds * 1000));
+  const best = result.best === null || ms < result.best;
+  if (best) result.best = ms;
+  if (!hits && (result.flawless === null || ms < result.flawless)) result.flawless = ms;
+  try { storage.setItem(trialKey, JSON.stringify(result)); }
+  catch { return { ...result, best, saved: false }; }
+  return { best, saved: true };
+}
+export function drillAdvice(pattern, hazard) {
+  if (hazard.star) return '낙성 원 안에 남았어요. 원이 찍힌 뒤 밖으로 이동하세요.';
+  if (hazard.wake && pattern === 'cross') return '옆쪽 후속 균열에 맞았어요. 보라색 점선 밖에 머무세요.';
+  if (hazard.wake && pattern === 'cleave') return '뒤쪽 반월에 맞았어요. 첫 타 뒤에도 자리를 옮기세요.';
+  return {
+    cleave: '반월 부채꼴 안에 있었어요. 붉은 범위 옆으로 빠지세요.',
+    cross: '정면 균열 안에 있었어요. 직선 범위를 옆으로 벗어나세요.',
+    halo: '검은 태양의 바깥 고리에 있었어요. 안쪽 빛으로 들어오세요.',
+    burst: '개기일식 원 안에 있었어요. 표시된 원 밖까지 물러나세요.',
+  }[pattern] ?? '공격 범위에 남았어요. 표시가 붉게 차기 전에 벗어나세요.';
+}
 export const patterns = {
   cleave: { name: '반월', cue: '붉은 부채꼴 밖으로', wind: 1.26, rest: 1.35, damage: 32 },
   stars: { name: '낙성', cue: '발밑의 불길을 벗어나라', wind: 1.04, rest: 1.56, damage: 22 },
@@ -185,6 +221,7 @@ export class Battle {
     this.sun = null;
     this.cleared = 0;
     this.drill = null;
+    this.trial = null;
   }
   enter(mode) {
     this.mode = mode;
@@ -206,6 +243,14 @@ export class Battle {
       this.emit('bell', this.hero);
     }
   }
+  startTrial() {
+    this.reset();
+    this.trial = { hits: 0 };
+    this.hero.z = 2.53;
+    this.deploy(0);
+    this.enter('fight');
+    this.emit('bell', this.hero);
+  }
   practice(index = 0) {
     const previous = this.drill && this.view;
     this.start(true);
@@ -216,7 +261,8 @@ export class Battle {
     this.skip();
     index = ((index % drills.length) + drills.length) % drills.length;
     const { name, phase } = drills[index];
-    this.drill = { index, name, attempts: 0, clean: 0, hits: 0 };
+    this.drill = { index, name, attempts: 0, clean: 0, hits: 0,
+      streak: 0, goal: false, punished: false, pending: false, advice: '', last: '' };
     this.events.length = 0;
     this.phase = phase;
     this.hero.z = 1.8;
@@ -250,14 +296,14 @@ export class Battle {
     this.hazards = [];
     this.bolts = [];
     this.attackSlot = 0;
-    this.enemies = forces[index].map(([role, x, z], i) => {
+    this.enemies = (this.trial ? trialForces : forces)[index].map(([role, x, z], i) => {
       const a = character(role, x, z, i);
       a.yaw = angle(a, this.hero);
       return a;
     });
   }
   arrival() {
-    const a = this.hero;
+    const a = this.hero, hp = a.hp, heal = a.heal;
     Object.assign(a, character('hero', 0, 4.44, -1), {
       heal: 2,
       healCD: 0,
@@ -267,6 +313,10 @@ export class Battle {
       invincible: 0,
       energy: 65,
     });
+    if (this.trial) {
+      a.hp = min(a.max, hp + 32);
+      a.heal = min(2, heal + 1);
+    }
     this.deploy(2);
     this.view = combatView('boss');
     this.phase = 1;
@@ -403,8 +453,12 @@ export class Battle {
     if (this.mode === 'next') {
       p.flash = 0;
       if (t > 1.9) {
-        if (this.stage === 1) this.arrival();
+        if (this.stage === 1) {
+          this.arrival();
+          if (this.trial) this.skip();
+        }
         else {
+          if (this.trial) Object.assign(p, { x: 0, z: 2.53, yaw: PI });
           this.deploy(1);
           for (const a of this.enemies) {
             if (distance(p, a) < 3) {
@@ -457,9 +511,10 @@ export class Battle {
     this.cleared++;
     p.recoil = -1;
     p.dash = 0;
-    this.enter(this.boss ? 'ending' : 'next');
+    this.enter(this.boss ? (this.trial ? 'victory' : 'ending') : 'next');
     if (this.boss) {
-      this.boss.cinema = 4.96;
+      if (this.trial) this.boss.dead = 4;
+      else this.boss.cinema = 4.96;
       this.emit('bell', this.boss);
     }
     return true;
@@ -653,6 +708,11 @@ export class Battle {
     a.hp = max(this.drill ? 1 : 0, a.hp - damage);
     a.flash = 1;
     if (combo !== 3 && combo !== 5) p.energy = min(100, p.energy + (opening ? 11 : 8));
+    if (opening && this.drill?.pending) {
+      const d = this.drill;
+      d.punished = true;
+      this.finishDrillOpening();
+    }
     const block = braced && combo < 2;
     const e = this.emit('hit', a, damage, opening ? 'weak' : block ? 'guard' : '');
     e.combo = combo;
@@ -707,7 +767,12 @@ export class Battle {
         if (a.hp > 0 && distance(a, p) < m.range + a.r) this.hit(a, m.damage, 5);
       return;
     }
-    if (this.drill) this.drill.hits++;
+    if (this.drill) {
+      this.drill.hits++;
+      this.drill.advice = drillAdvice(h.owner?.pattern, h);
+      this.drill.streak = 0;
+    }
+    if (this.trial) this.trial.hits++;
     p.hp = max(this.drill ? 1 : 0, p.hp - h.damage);
     p.flash = 1;
     p.invincible = 0.69;
@@ -779,6 +844,7 @@ export class Battle {
     a.delay -= dt;
     if (a.rest > 0) {
       a.rest = max(0, a.rest - dt);
+      if (boss && a.rest === 0) this.finishDrillOpening();
       a.walk = 0;
       return;
     }
@@ -843,6 +909,8 @@ export class Battle {
       p.wardCD = p.emberCD = p.healCD = 0;
       b.hp = b.max;
       this.drill.hits = 0;
+      this.drill.punished = false;
+      this.drill.advice = '';
     } else if (this.phase === 1 && b.hp <= b.max * 0.53 && this.serial >= 4) {
       this.phase = 2;
       this.serial = 0;
@@ -906,6 +974,22 @@ export class Battle {
     b.echo--;
     b.again = b.attack + 0.855;
   }
+  finishDrillOpening() {
+    const d = this.drill;
+    if (!d?.pending) return;
+    d.pending = false;
+    if (d.hits) {
+      d.last = d.advice;
+      d.streak = 0;
+    } else if (!d.punished) {
+      d.last = '무피격 성공. 다음에는 금빛이 사라지기 전에 공격하세요.';
+      d.streak = 0;
+    } else {
+      d.streak++;
+      d.last = '무피격 반격 성공';
+      if (d.streak >= 3) d.goal = true;
+    }
+  }
   patternTick(b) {
     const t = b.attack;
     if (b.echo && t >= b.again) this.star(b);
@@ -922,6 +1006,7 @@ export class Battle {
       if (this.drill) {
         this.drill.attempts++;
         if (!this.drill.hits) this.drill.clean++;
+        this.drill.pending = true;
       }
       b.strike = b.attack = -1;
       b.recovery = b.rest = patterns[b.pattern].rest;

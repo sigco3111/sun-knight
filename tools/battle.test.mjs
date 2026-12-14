@@ -455,3 +455,68 @@ test('Changing the camera during a roll does not bend the path', () => {
   assert.ok(g.hero.x < -2.9);
   assert.ok(Math.abs(g.hero.z - 4.44) < 0.001);
 });
+
+test('eclipse trial uses new formations and clears all three rounds via normal inputs', async () => {
+  const { trialRounds, trialTimeGoal } = await import('../src/battle.js');
+  const demo = new Battle();
+  demo.startTrial();
+  assert.deepEqual(demo.enemies.map((a) => a.role), ['archer', 'vesper', 'archer']);
+  demo.hurt({ damage: 1 });
+  assert.equal(demo.trial.hits, 1);
+  demo.enemies.forEach((a) => { a.hp = 0; });
+  demo.finishStage();
+  for (let i = 0; i < 240; ++i) demo.tick(1 / 120, {});
+  assert.deepEqual(demo.enemies.map((a) => a.role), ['guard', 'knight', 'vesper', 'king']);
+  const { frames, battle } = record({ trial: true, rate: 30 });
+  assert.deepEqual([...new Set(frames.map((f) => f.stage))], [1, 2, 3]);
+  assert.equal(battle.cleared, trialRounds.length);
+  assert.equal(battle.mode, 'victory');
+  assert(battle.statsTime <= trialTimeGoal);
+  assert.equal(battle.trial.hits, 0);
+  battle.title();
+  assert.equal(battle.trial, null);
+});
+
+test('trial records retain an independent best flawless time and fail safely without storage', async () => {
+  const { readTrialRecord, saveTrialRecord } = await import('../src/battle.js');
+  const map = new Map();
+  const storage = { getItem: (key) => map.get(key), setItem: (key, value) => map.set(key, value) };
+  assert.equal(saveTrialRecord(storage, 80, 0).best, true);
+  assert.equal(saveTrialRecord(storage, 82, 0).best, false);
+  assert.equal(saveTrialRecord(storage, 70, 1).best, true);
+  assert.deepEqual(readTrialRecord(storage), { best: 70000, flawless: 80000 });
+  assert.equal(saveTrialRecord({}, 90, 0).saved, false);
+});
+
+test('counter drill requires a clean punish in each window, resets streak, and explains hits', () => {
+  const b = new Battle();
+  b.practice(0);
+  const attempt = ({ hit = false, punish = true } = {}) => {
+    b.pattern(b.boss, b.drill.name);
+    b.hero.invincible = b.hero.guard = 0;
+    if (hit) b.hurt({ damage: 10, owner: b.boss });
+    b.boss.attack = b.boss.last + 1;
+    b.patternTick(b.boss);
+    if (punish) {
+      b.hit(b.boss, 12, 0);
+      b.hit(b.boss, 12, 0);
+    }
+    b.enemy(b.boss, 2);
+  };
+  attempt();
+  assert.equal(b.drill.streak, 1);
+  attempt({ punish: false });
+  assert.equal(b.drill.streak, 0);
+  assert.match(b.drill.last, /금빛/);
+  attempt();
+  attempt({ hit: true });
+  assert.equal(b.drill.streak, 0);
+  assert.match(b.drill.advice, /부채꼴/);
+  attempt(); attempt(); attempt();
+  assert.equal(b.drill.streak, 3);
+  assert.equal(b.drill.goal, true);
+  assert.equal(b.drill.clean, 6);
+  assert.equal(b.drill.attempts, 7);
+  b.practice(1);
+  assert.equal(b.drill.goal, false);
+});

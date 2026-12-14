@@ -79,9 +79,11 @@ export function record({
   boss = false,
   skills = dodge,
   showcase = false,
+  trial = false,
 } = {}) {
   const battle = new Battle();
-  battle.start(boss);
+  if (trial) battle.startTrial();
+  else battle.start(boss);
   const frames = [],
     notices = new Set(),
     contacts = [];
