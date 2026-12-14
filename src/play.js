@@ -1,6 +1,6 @@
 import { actions, shortcuts, spells, hotbar, radar, instruments } from './hotbar.js';
 import * as T from 'three';
-import { Battle, stages, patterns, drills } from './battle.js';
+import { Battle, stages, patterns, drills, trialRounds, trialTimeGoal, readTrialRecord, saveTrialRecord } from './battle.js';
 import { accent } from './impact.js';
 import { combatShot, combatView, orbitView } from './combat-camera.js';
 import { roster } from './roster.js';
@@ -9,6 +9,12 @@ import { chapters } from './music.js';
 import css from './game.css';
 const { sin, cos, PI, exp, min, max, hypot } = Math;
 const ease = T.MathUtils.smoothstep;
+const clock = (seconds) => {
+  const ticks = Math.round(seconds * 10);
+  return Math.floor(ticks / 600) + ':' + String(Math.floor(ticks / 10) % 60).padStart(2, '0') + '.' + ticks % 10;
+};
+const storage = { getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value) };
 const svg = (body, view = '0 0 64 64') =>
   '<svg aria-hidden="true" viewBox="' + view + '">' + body + '</svg>';
 const seal = '<div class="insignia" aria-hidden="true"></div>';
@@ -39,12 +45,14 @@ const markup = `
 <div class="burn"></div>
 <div class="menu"><section><div class="crest">${seal}</div>
 <div class="korean-title">태양의 기사</div><h1 lang="en">SUN KNIGHT</h1><div class="rule">일식의 성당</div>
-<div class="options">${button('start', '성당 진입')}${button('boss', '보스 결투')}${button('gallery', '군단 도감')}</div></section>
+<div class="options">${button('start', '성당 진입')}${button('boss', '보스 결투')}${button('gallery', '군단 도감')}</div>
+<div class="options fork-modes">${button('trial', '일식의 시련')}${button('counterPractice', '반격 훈련')}</div><p class="trial-best" hidden></p></section>
 <footer>${button('help', '조작법')}${button('mix', '소리 설정')}${button('hero', '기술 감상')}${button('demo', '전투 시연')}${theater ? button('film', '예고편') : ''}</footer></div>
 <div class="hud">
 <div class="stats">${meter('health')}${meter('energy')}<b></b><small></small>${seal}</div>${radar}
 <div class="objective"></div>
 <div class="boss"><b></b>${meter('life')}<div class="pattern"></div>
+<div class="drill-panel" hidden><div><strong></strong>${button('drillHints', '도움말 켜짐', 'aria-pressed="true"')}</div><p role="status" aria-live="polite"></p></div>
 <div class="choose" hidden>${button('previous', svg('<path d="M16 4L8 12L16 20"/>', '0 0 24 24'), 'aria-label="이전 패턴" title="이전 패턴 ["')}${button('next', svg('<path d="M8 4L16 12L8 20"/>', '0 0 24 24'), 'aria-label="다음 패턴" title="다음 패턴 ]"')}</div></div>
 <div class="foes">${'<div class="foe"><em></em><i></i></div>'.repeat(5)}</div>
 <div class="numbers"></div>
@@ -158,6 +166,9 @@ export function play(canvas, camera, actor) {
     padX = 0,
     padZ = 0,
     modal = '',
+    hints = true,
+    lastTrial = null,
+    trialRecord = readTrialRecord(storage),
     titleHint = 0;
   const pad = get('.pad'),
     stick = get('.pad i');
@@ -256,6 +267,7 @@ export function play(canvas, camera, actor) {
     g.title();
     if (id === 'play' || id === 'duel') g.start(id === 'duel');
     if (id === 'practice') g.practice();
+    if (id === 'trial') { lastTrial = null; g.startTrial(); }
     if (id === 'impact') g.spar();
     actor.setMode('game', g);
   }
@@ -280,15 +292,22 @@ export function play(canvas, camera, actor) {
       return;
     }
     audio.start();
-    if (['practice', 'repeatPattern', 'previous', 'next'].includes(cmd)) {
+    if (cmd === 'drillHints') {
+      hints = !hints;
+      canvas.focus();
+      return;
+    }
+    if (['counterPractice', 'practice', 'repeatPattern', 'previous', 'next'].includes(cmd)) {
       const failed = drills.findIndex((d) => d.name === g.boss?.pattern && d.phase === g.phase);
-      const index = g.drill ? g.drill.index + (cmd === 'previous' ? -1 : 1) : Math.max(0, failed);
+      const index = g.drill && ['previous', 'next'].includes(cmd)
+        ? g.drill.index + (cmd === 'previous' ? -1 : 1) : Math.max(0, failed);
       paused = manual = false;
       titleHint = 0;
       reset();
       clearLabels();
       g.practice(index);
       actor.setMode('game', g);
+      audio.pause(false);
       canvas.focus();
       return;
     }
@@ -323,12 +342,13 @@ export function play(canvas, camera, actor) {
       paused = !paused;
       reset();
     }
-    if (['start', 'boss', 'retry', 'menu'].includes(cmd)) {
+    if (['start', 'boss', 'retry', 'menu', 'trial'].includes(cmd)) {
       paused = manual = false;
       reset();
       clearLabels();
       titleHint = 0;
       if (cmd === 'menu') g.title();
+      else if (cmd === 'trial' || (cmd === 'retry' && g.trial)) { lastTrial = null; g.startTrial(); }
       else g.start(cmd === 'boss' || (cmd === 'retry' && g.stage === 2));
     }
     audio.pause(manual !== 'mix' && (paused || manual));
@@ -606,11 +626,23 @@ export function play(canvas, camera, actor) {
       modal = overlay;
       const win = modal === 'victory',
         dead = modal === 'defeat';
-      put(get('.modal .latin'), win ? 'VICTORY' : dead ? 'FALLEN' : 'PAUSED');
-      put(get('.modal h2'), win ? '새벽의 귀환' : dead ? '꺼져 가는 빛' : '일시정지');
+      if (win && g.trial && lastTrial !== g.trial) {
+        lastTrial = g.trial;
+        const record = saveTrialRecord(storage, g.statsTime, g.trial.hits);
+        trialRecord = readTrialRecord(storage);
+        Object.assign(g.trial, { record });
+      }
+      put(get('.modal .latin'), g.trial ? 'ECLIPSE TRIAL' : win ? 'VICTORY' : dead ? 'FALLEN' : 'PAUSED');
+      put(get('.modal h2'), win ? (g.trial ? '일식의 시련 돌파' : '새벽의 귀환') : dead ? '꺼져 가는 빛' : '일시정지');
       put(
         get('.modal p'),
-        win || dead
+        g.trial
+          ? (win || dead ? '전투 ' + clock(g.statsTime) + ' · 피격 ' + g.trial.hits + '회' +
+              (win ? ' · 돌파 메달' + (g.trial.hits === 0 ? ' · 무피격 메달' : '') +
+                (g.statsTime <= trialTimeGoal ? ' · 속도 메달' : '') +
+                (!g.trial.record.saved ? ' · 기록 저장 불가' : g.trial.record.best ? ' · 신기록' : '') : '')
+            : (g.stage + 1) + '/3 ' + trialRounds[g.stage])
+          : win || dead
           ? '처치 ' +
               g.kills +
               '   ·   완벽 회피 ' +
@@ -627,11 +659,11 @@ export function play(canvas, camera, actor) {
       rich(
         get('.modal .options'),
         (win
-          ? button('start', '다시 시작')
+          ? button(g.trial ? 'trial' : 'start', g.trial ? '시련 다시 도전' : '다시 시작')
           : dead
-            ? button('retry', b ? '보스 재도전' : '다시 도전')
+            ? button('retry', g.trial ? '시련 처음부터' : b ? '보스 재도전' : '다시 도전')
             : button('pause', '계속하기')) +
-          (dead && b ? button('repeatPattern', '이 패턴 연습') : '') +
+          (dead && b && !g.trial ? button('repeatPattern', '이 패턴 연습') : '') +
           (paused && g.drill ? button('realDuel', '실전 결투') : '') +
           (paused && g.training ? button('hero', '기술 감상') : '') +
           (!win ? button('help', '조작법') : '') +
@@ -642,6 +674,12 @@ export function play(canvas, camera, actor) {
     get('.modal').hidden = !overlay;
     ui.dataset.scene = g.mode;
     get('.menu').hidden = g.mode !== 'title';
+    if (g.mode === 'title') {
+      const best = get('.trial-best');
+      best.hidden = !trialRecord.best;
+      if (trialRecord.best) put(best, '시련 최고 ' + clock(trialRecord.best / 1000) +
+        (trialRecord.flawless ? ' · 무피격 최고 ' + clock(trialRecord.flawless / 1000) : ''));
+    }
     get('.book').hidden = !manual;
     get('.menu').inert = !!manual;
     get('.tools').inert = !!manual;
@@ -689,12 +727,13 @@ export function play(canvas, camera, actor) {
     put(get('.stats small'), '빛 ' + Math.floor(p.energy));
     get('.objective').hidden = !!b;
     get('.boss').hidden = !b;
+    get('.drill-panel').hidden = !g.drill;
     if (b) {
       bar('life', b.hp / b.max);
       get('.choose').hidden = !g.drill;
       put(
         get('.boss b'),
-        (g.drill ? '연습 · ' + patterns[g.drill.name].name : '일식의 기사') +
+        (g.drill ? '훈련 · ' + patterns[g.drill.name].name : g.trial ? '3 / 3 · ' + trialRounds[2] : '일식의 기사') +
           '  ' +
           (g.phase === 1 ? 'Ⅰ' : 'Ⅱ'),
       );
@@ -704,7 +743,7 @@ export function play(canvas, camera, actor) {
       put(
         warn,
         b.rest > 0
-          ? '반격 기회'
+          ? '반격 기회' + (g.drill && hints ? ' · ' + (Math.ceil(b.rest * 10) / 10).toFixed(1) + '초' : '')
           : b.attack < 0 || b.attack > b.last
             ? ''
             : spec.name +
@@ -718,12 +757,20 @@ export function play(canvas, camera, actor) {
                 : spec.cue),
       );
       warn.hidden = !warn.textContent;
+      if (g.drill) {
+        const d = g.drill;
+        const toggle = get('[data-do=drillHints]');
+        put(get('.drill-panel strong'), d.goal ? '목표 달성 · 3회 연속 반격' : '연속 반격 ' + d.streak + '/3');
+        put(toggle, hints ? '도움말 켜짐' : '도움말 꺼짐');
+        toggle.setAttribute('aria-pressed', String(hints));
+        put(get('.drill-panel p'), hints ? d.advice || d.last || '피격 없이 버티고, 금빛 반격 기회에 공격하세요.' : '');
+      }
     } else
       rich(
         get('.objective'),
         g.training
           ? '타격 연습<small>' + roster[g.enemies[0].role].name + '</small>'
-          : stages[g.stage] + '<small>남은 적　' + g.enemies.filter((a) => a.hp > 0).length + '</small>',
+          : (g.trial ? (g.stage + 1) + ' / 3 · ' + trialRounds[g.stage] : stages[g.stage]) + '<small>남은 적　' + g.enemies.filter((a) => a.hp > 0).length + '</small>',
       );
     [...get('.foes').children].forEach((el, i) => {
       const a = g.enemies[i];
@@ -734,7 +781,7 @@ export function play(canvas, camera, actor) {
       }
     });
     updateHud(g);
-    const tip = g.training
+    const tip = g.trial ? '시련 ' + clock(g.statsTime) + '　·　피격 ' + g.trial.hits + '회' : g.training
       ? g.kills
         ? ''
         : matchMedia('(pointer:coarse)').matches
@@ -764,7 +811,7 @@ export function play(canvas, camera, actor) {
     if (tip) put(get('.tip span'), tip);
     const banner =
       g.mode === 'next'
-        ? g.stage === 0
+        ? g.trial ? trialRounds[g.stage] + ' 돌파' : g.stage === 0
           ? '근위대 출현'
           : '제단의 봉인 해제'
         : titleHint > g.time
