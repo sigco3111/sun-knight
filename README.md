@@ -1,12 +1,25 @@
 # SUN KNIGHT · 태양의 기사
 
-**일식의 성당**　|　[**브라우저에서 게임 시작**](https://freeboxwork.github.io/sun-knight/)　·　[**예고편 50초**](https://freeboxwork.github.io/sun-knight/trailer/)　·　[보스 결투](https://freeboxwork.github.io/sun-knight/#duel)　·　[군단 도감](https://freeboxwork.github.io/sun-knight/#roster)
+**일식의 성당**　|　[**원작 플레이**](https://freeboxwork.github.io/sun-knight/)　·　[**예고편 50초**](https://freeboxwork.github.io/sun-knight/trailer/)　·　[보스 결투](https://freeboxwork.github.io/sun-knight/#duel)　·　[군단 도감](https://freeboxwork.github.io/sun-knight/#roster)
 
 [![태양의 기사와 일식의 기사. 클릭하면 50초 예고편이 열립니다.](preview/Sun-Knight-Poster.jpg)](https://freeboxwork.github.io/sun-knight/trailer/)
 
 성당의 마지막 종이 울렸다. 태양의 기사로 깨어나 해골 군단을 돌파하고, 제단 앞에서 빛을 삼킨 기사와 결투하세요.
 
 **SUN KNIGHT**는 하나의 고딕 성당에서 도입부부터 엔딩까지 진행하는 싱글 플레이 3D 액션 게임입니다. WebGL 2를 지원하는 브라우저에서 실행됩니다. PC에서는 마우스와 키보드, 터치 화면에서는 가상 스틱과 여섯 개의 기술 버튼을 사용합니다. 첫 접속 시 약 59 MB의 게임 데이터를 받습니다. 그래픽 가속을 켠 Chrome 또는 Edge를 권장합니다.
+
+## 이 포크에서 추가된 모드
+
+원작 캠페인과 보스 결투는 그대로 두고, 메인 화면에 아래 두 모드를 추가했습니다. 위 플레이 링크는 원작이며 아래 변경은 포함하지 않습니다. 포크는 저장소에서 내려받아 [로컬 빌드](#로컬-빌드와-검증)로 실행할 수 있습니다.
+
+| 모드 | 내용 |
+| --- | --- |
+| **일식의 시련** | **화살의 회랑**(궁수 둘과 보병) → **엇갈린 방진**(중갑병·기사·보병·군주) → **일식의 기사**(2단계 결투). 패배하면 처음부터 다시 도전합니다. |
+| **반격 훈련** | 원작의 9개 패턴을 그대로 연습합니다. 피격한 범위와 피하는 방법, 금빛 반격 기회가 끝나기까지 남은 시간을 표시합니다. 도움말은 전투 화면에서 끌 수 있습니다. |
+
+- **시련 메달:** 3라운드 돌파, 피격 0회, 전투 시간 1분 30초 이내를 각각 기록합니다. 라운드 전환과 일시정지 시간은 전투 시간에 포함하지 않습니다. 최고 시간과 무피격 최고 시간은 같은 브라우저에 저장됩니다.
+- **훈련 목표:** 후속타까지 피해 없이 넘긴 뒤, 금빛 반격 기회 안에 적중시키면 1회 성공입니다. 연속 3회를 목표로 하며, 피격되거나 기회를 놓치면 연속 성공 횟수가 초기화됩니다. 화면의 화살표 또는 `[` / `]`로 패턴을 바꿀 수 있습니다.
+- 이 포크는 원작의 성당·전투 리소스를 그대로 사용하며 새 모델·음원은 추가하지 않았습니다. 원작의 [자료와 출처](#자료와-출처) 표기를 보존했고, 에셋의 개별 재배포 조건은 원 출처를 확인해야 합니다.
 
 ## 게임플레이 예고편
 
@@ -92,7 +105,7 @@
 Node.js 24와 npm을 사용합니다. 아래 명령은 프로젝트 루트에서 실행하세요.
 
 ```sh
-git clone https://github.com/freeboxwork/sun-knight.git
+git clone https://github.com/sigco3111/sun-knight.git
 cd sun-knight
 npm ci
 npm run build
@@ -103,7 +116,7 @@ npm start
 
 | 명령 | 확인할 내용 |
 | --- | --- |
-| `npm run test:logic` | 전투 결과, 카메라, 이동과 병종별 관절 및 접촉 검사 |
+| `npm run test:logic` | 원작 전투와 카메라·리깅 검사, 시련 3라운드 완주 및 기록 조건, 반격 훈련 성공 조건 |
 | `npm test` | 위 테스트에 이어 설치된 Chrome에서 실제 캠페인, 음향, 터치 입력, WebGL 2 미지원 안내 검사 |
 | `npm run pages` | 오프라인 HTML과 서버용 `dist/` 생성. 게임 자산은 바이너리로 나누고 예고편은 별도의 상영 화면에서 불러옵니다. |
 | `node tools/verify-pages.mjs` | 공개 주소에서 게임 로딩, 두 영상의 재생, 전투와 연습 모드 진입 확인 |
