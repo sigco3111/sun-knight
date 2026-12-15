@@ -238,7 +238,8 @@
 }
 #game .options button:hover,
 #game .options button:focus-visible,
-#game .options:not(:hover):not(:focus-within) button:first-child {
+#game .modal .options:not(:hover):not(:focus-within) button:first-child,
+#game .menu:not(:has(.options:hover)):not(:has(.options:focus-within)) .options:not(.options ~ .options) button:first-child {
   color: #ffe7ab;
   border-image: var(--plaque) 1 134 fill / 0 2.9em stretch;
   filter: drop-shadow(0 3px 9px #030207db) drop-shadow(0 0 10px #ffac341b);
